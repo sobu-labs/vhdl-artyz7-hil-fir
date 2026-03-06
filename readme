@@ -1,0 +1,55 @@
+FIR Filter Hardware-in-the-Loop (HiL) on Arty Z7
+================================================
+
+Source files for the following blog post:
+https://sobulabs.com/blog-vhdl-artyz7-hil.html
+
+which is a follow-up to:
+https://sobulabs.com/blog-vhdl-basic-sil.html
+
+
+A HiL test setup that runs a 19-tap symmetric FIR filter on the PL side of a
+Digilent Arty Z7 and controls / monitors it from a PyQt5 GUI on a host PC over the 
+board's USB-UART bridge.
+
+Repository layout:
+
+  fir/
+    fir.vhdl                       19-tap symmetric FIR filter (VHDL)
+    packageip_fir.tcl              Packages fir.vhdl as a standalone Vivado IP
+
+  vitis_vivado/
+    fir_emulation_interface.vhdl   PS-PL glue: GPIO handshake + FIR instantiation
+    main.c                         Bare-metal PS application (UART protocol handler)
+    design_1.tcl                   Vivado project + block design + bitstream script
+
+  gui.py                           Host-side PyQt5 GUI (signal gen + spectrum plots)
+  vitis_buildws_loadprog.py        Vitis: build platform/app and program the board
+  vitis_justloadprog.py            Vitis: re-program board with already-built artefacts
+
+Quick Start:
+
+One-time setup:
+  1. Install Xilinx JTAG cable drivers (adjust path as needed, requires sudo):
+       sudo /path/to/Xilinx/Vivado/2023.2/data/xicom/cable_drivers/lin64/install_script/install_drivers
+
+  2. Install Digilent board files for proper Arty Z7 DDR/MIO config:
+       Download from https://github.com/Digilent/vivado-boards
+       Copy to: <Vivado_install>/data/boards/board_files/
+
+Every new shell session:
+  - Source the Vitis settings script to set up tools in your PATH:
+       source ~/Tools/Xilinx/Vitis/2023.2/settings64.sh
+
+For each build/test run:
+  1. Build the bitstream:
+       vivado -mode batch -source vitis_vivado/design_1.tcl
+
+  2. Build the platform/app and program the board (start hw_server in background):
+       hw_server -d & vitis -s vitis_buildws_loadprog.py
+
+     (If bitstream and ELF are already built, you can just reprogram with:)
+       hw_server -d & vitis -s vitis_justloadprog.py
+
+  3. Start the GUI on your host PC:
+       python3 gui.py

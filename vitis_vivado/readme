@@ -1,0 +1,11 @@
+fir_emulation_interface is the bridge between main.c (PS) and the FIR filter block (PL).
+
+It latches the incoming 16-bit sample on a valid_in pulse, feeds it to the FIR,
+and propagates a valid_out signal delayed by the FIR pipeline depth (3 clock cycles).
+
+GPIO map (AXI base addresses):
+  GPIO_DATA_IN   0x41200000  - 16-bit sample input  (PS -> PL)
+  GPIO_DATA_OUT  0x41210000  - 16-bit filtered output (PL -> PS)
+  GPIO_VALID_IN  0x41220000  - input valid pulse     (PS -> PL)
+  GPIO_VALID_OUT 0x41230000  - output valid pulse    (PL -> PS)
+  GPIO_RESETN    0x41240000  - active-low reset      (PS -> PL)
